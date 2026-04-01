@@ -1,0 +1,153 @@
+import React, { useState } from "react";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { motion } from "framer-motion";
+import confetti from "canvas-confetti";
+
+const questions = [
+  {
+    q: "데이트를 할 때 나는?",
+    a: [
+      { text: "계획을 철저히 세운다", type: "planner" },
+      { text: "즉흥적으로 움직인다", type: "free" },
+    ],
+  },
+  {
+    q: "연인에게 가장 중요한 것은?",
+    a: [
+      { text: "안정감", type: "stable" },
+      { text: "설렘", type: "excite" },
+    ],
+  },
+  {
+    q: "싸웠을 때 나는?",
+    a: [
+      { text: "바로 대화로 해결", type: "direct" },
+      { text: "시간을 두고 생각", type: "calm" },
+    ],
+  },
+  {
+    q: "연애에서 나는 주로?",
+    a: [
+      { text: "리드하는 편", type: "lead" },
+      { text: "따르는 편", type: "follow" },
+    ],
+  },
+  {
+    q: "연인에게 표현은?",
+    a: [
+      { text: "자주 한다", type: "express" },
+      { text: "마음으로만", type: "quiet" },
+    ],
+  },
+];
+
+const results = {
+  planner: "계획형 연애 스타일: 안정적이고 책임감 있는 연애를 선호합니다.",
+  free: "자유형 연애 스타일: 즉흥적이고 즐거움을 중시하는 연애를 합니다.",
+  stable: "안정추구형: 오래 지속되는 관계를 중요하게 생각합니다.",
+  excite: "설렘추구형: 감정의 즐거움과 자극을 중요하게 생각합니다.",
+  direct: "직진형: 문제를 바로 해결하려는 스타일입니다.",
+  calm: "신중형: 감정을 정리한 뒤 대화하는 스타일입니다.",
+  lead: "주도형: 연애를 이끌어가는 것을 선호합니다.",
+  follow: "수동형: 상대에게 맞추는 편입니다.",
+  express: "표현형: 애정을 적극적으로 표현합니다.",
+  quiet: "내향형: 표현보다는 행동으로 보여줍니다.",
+};
+
+const matchSuggestion = (type) => {
+  if (type.includes("planner")) return "즉흥적인 자유형과 궁합이 좋습니다.";
+  if (type.includes("free")) return "안정적인 계획형과 잘 맞습니다.";
+  if (type.includes("express")) return "표현이 적은 상대와 균형이 좋습니다.";
+  return "비슷한 성향의 사람과 편안한 관계를 만들 수 있습니다.";
+};
+
+export default function LoveTestApp() {
+  const [step, setStep] = useState(0);
+  const [answers, setAnswers] = useState([]);
+  const [selected, setSelected] = useState(null);
+
+  const handleAnswer = (type) => {
+    setSelected(type);
+
+    setTimeout(() => {
+      const newAnswers = [...answers, type];
+      setAnswers(newAnswers);
+      setStep(step + 1);
+      setSelected(null);
+    }, 400);
+  };
+
+  const getResult = () => {
+    const count = {};
+    answers.forEach((a) => {
+      count[a] = (count[a] || 0) + 1;
+    });
+    const top = Object.keys(count).reduce((a, b) =>
+      count[a] > count[b] ? a : b
+    );
+    return top;
+  };
+
+  const triggerConfetti = () => {
+    confetti({
+      particleCount: 120,
+      spread: 70,
+      origin: { y: 0.6 },
+    });
+  };
+
+  return (
+    <div className="flex items-center justify-center min-h-screen bg-gradient-to-br from-pink-100 via-purple-100 to-blue-100">
+      <Card className="w-full max-w-md p-6 rounded-2xl shadow-lg bg-white/80 backdrop-blur">
+        <CardContent>
+          {step < questions.length ? (
+            <div>
+              <h2 className="text-xl font-bold mb-4 text-gray-700">
+                {questions[step].q}
+              </h2>
+              {questions[step].a.map((choice, idx) => (
+                <motion.div
+                  key={idx}
+                  whileTap={{ scale: 0.95 }}
+                  animate={{
+                    scale: selected === choice.type ? 1.05 : 1,
+                  }}
+                >
+                  <Button
+                    className={`w-full mb-3 rounded-2xl py-5 text-base font-medium transition-all duration-200 shadow-sm ${
+                      selected === choice.type
+                        ? "bg-pink-300 text-white"
+                        : "bg-pink-100 text-gray-700 hover:bg-pink-200"
+                    }`}
+                    onClick={() => handleAnswer(choice.type)}
+                  >
+                    {choice.text}
+                  </Button>
+                </motion.div>
+              ))}
+            </div>
+          ) : (
+            <div>
+              <h2 className="text-xl font-bold mb-4 text-gray-700">결과</h2>
+              {triggerConfetti()}
+              <p className="mb-2 text-gray-700">{results[getResult()]}</p>
+              <p className="text-sm text-gray-600">
+                궁합: {matchSuggestion(getResult())}
+              </p>
+              <Button
+                className="mt-5 w-full rounded-2xl py-5 bg-purple-200 hover:bg-purple-300 text-gray-800"
+                onClick={() => {
+                  setStep(0);
+                  setAnswers([]);
+                }}
+              >
+                다시하기
+              </Button>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
